@@ -1,0 +1,23 @@
+#include "error_codes.h"
+
+tree_node_t* diff_node(tree_node_t* current_node);
+tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, tree_node_t* right_node);
+diff_error_t differential_mode(tree_t* tree);
+tree_node_t* copy_node(tree_node_t* current_node);
+
+#define _ADD(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = ADD}, arg_1, arg_2)
+#define _MUL(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = MUL}, arg_1, arg_2)
+#define _DIV(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = DIV}, arg_1, arg_2)
+#define _SUB(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = SUB}, arg_1, arg_2)
+#define _LN(arg_1) new_node(NODE_OP, (node_data){.op = LN}, arg_1, NULL)
+#define _EXP(arg_1) new_node(NODE_OP, (node_data){.op = EXP}, arg_1, NULL)
+#define _POW(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = POW}, arg_1, arg_2)
+#define _SIN(arg_1) new_node(NODE_OP, (node_data){.op = SIN}, arg_1, NULL)
+#define _SINH(arg_1) new_node(NODE_OP, (node_data){.op = SINH}, arg_1, NULL)
+#define _COSH(arg_1) new_node(NODE_OP, (node_data){.op = COSH}, arg_1, NULL)
+#define _COS(arg_1) new_node(NODE_OP, (node_data){.op = COS}, arg_1, NULL)
+#define _DR diff_node(current_node -> right_node)
+#define _DL diff_node(current_node -> left_node)
+#define _CL copy_node(current_node -> left_node)
+#define _CR copy_node(current_node -> right_node)
+#define _CONST(arg_1) new_node(NODE_CONST, (node_data){.digit = arg_1}, NULL, NULL)
