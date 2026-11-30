@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,7 +7,8 @@
 #include "main.h"
 #include "differentiator.h"
 #include "tree_dump.h"
-
+#include "count_mode.h"
+#include "calc_functions_array.h"
 
 diff_error_t differential_mode(tree_t* tree)
 {
@@ -22,9 +24,22 @@ diff_error_t differential_mode(tree_t* tree)
 
     diff_tree.tree_root = diff_node(tree -> tree_root);
 
-    tree_dump(&diff_tree);
+    error_status = tree_traversal(tree);
+    if (error_status)
+    {
+        FILL_DBG(error_status);
+        return error_status;
+    }
+
+    tree_dump(tree);
 
     error_status = tree_destroy(&diff_tree);
+    if (error_status)
+    {
+        FILL_DBG(error_status);
+        return error_status;
+    }
+
 
     return error_status;
 }
@@ -56,7 +71,9 @@ tree_node_t* diff_node(tree_node_t* current_node)
                         case SINH:  return _MUL(_COSH(_CL), _DL);
                         case TANH:  return _MUL(_DIV(_CONST(1), _POW(_COSH(_CL), _CONST(2))), _DL);
                         case CTANH: return _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SINH(_CL), _CONST(2))), _DL));
+                        default:    return NULL;
                     }
+        default: return NULL;
     }
     return NULL;
 }
@@ -93,4 +110,179 @@ tree_node_t* copy_node(tree_node_t* current_node)
         new_node -> right_node = copy_node(current_node -> right_node);
 
     return new_node;
+}
+
+diff_error_t tree_traversal(tree_t* tree)
+{
+    diff_error_t error_status = OK;
+
+    size_t changes = 1;
+    while (changes > 0)
+    {
+        changes = 0;
+        error_status = const_folding(tree, tree -> tree_root, &changes);
+        if (error_status)
+            return error_status;
+
+        error_status = remove_unnecessary(tree, tree -> tree_root, &changes);
+        if (error_status)
+            return error_status;
+    }
+
+    return error_status;
+}
+
+diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* changes)
+{
+    diff_error_t error_status = OK;
+
+    if (tree == NULL)
+        return NULL_POINT_ON_TREE_STRUCT;
+    if (current_node == NULL)
+        return NULL_NODE_GIVEN;
+
+    if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
+    {
+        error_status = const_folding(tree, current_node -> right_node, changes);
+        if (error_status)
+            return error_status;
+    }
+
+    if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
+    {
+        error_status = const_folding(tree, current_node -> left_node, changes);
+        if (error_status)
+            return error_status;
+    }
+
+    if (current_node -> right_node != NULL && current_node -> left_node != NULL)
+    {
+        if ((current_node -> right_node) -> type == NODE_CONST && (current_node -> left_node) -> type == NODE_CONST)
+        {
+            error_status = calc_current_node(current_node, tree);
+            if (error_status)
+                return error_status;
+            (*changes)++;
+        }
+    }
+
+    return error_status;
+}
+
+diff_error_t remove_unnecessary(tree_t* tree, tree_node_t* current_node, size_t* changes)
+{
+    diff_error_t error_status = OK;
+
+    if (tree == NULL)
+        return NULL_POINT_ON_TREE_STRUCT;
+    if (current_node == NULL)
+        return NULL_NODE_GIVEN;
+
+    if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
+    {
+        error_status = remove_unnecessary(tree, current_node -> right_node, changes);
+        if (error_status)
+            return error_status;
+    }
+
+    if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
+    {
+        error_status = remove_unnecessary(tree, current_node -> left_node, changes);
+        if (error_status)
+            return error_status;
+    }
+
+    tree_node_t* left_node  = current_node -> left_node;
+    tree_node_t* right_node = current_node -> right_node;
+
+    if (current_node -> type == NODE_OP)
+    {
+        if (left_node != NULL && right_node != NULL && (left_node -> type == NODE_CONST || right_node -> type == NODE_CONST))
+        {
+            tree_node_t* const_node = (left_node -> type == NODE_CONST) ? left_node  : right_node;
+            tree_node_t* other_node = (left_node -> type == NODE_CONST) ? right_node : left_node;
+
+            if ((current_node -> data).op == MUL && CHECK_EQUAL((const_node -> data).digit, 1))
+                error_status = fold_node(current_node, const_node, other_node, changes);
+            else if ((current_node -> data).op == MUL && CHECK_EQUAL((const_node -> data).digit, 0))
+                error_status = fold_node(current_node, other_node, const_node, changes);
+
+            else if ((current_node -> data).op == ADD && CHECK_EQUAL((const_node -> data).digit, 0))
+                error_status = fold_node(current_node, const_node, other_node, changes);
+
+            else if ((current_node -> data).op == POW && CHECK_EQUAL((const_node -> data).digit, 1))
+            {
+                if (const_node == right_node)
+                    error_status = fold_node(current_node, const_node, other_node, changes);
+                else
+                    error_status = fold_node(current_node, other_node, const_node, changes);
+            }
+
+            else if ((current_node -> data).op == POW && CHECK_EQUAL((const_node -> data).digit, 0))
+            {
+                if (const_node == right_node)
+                {
+                    error_status = fold_node(current_node, other_node, const_node, changes);
+                    (current_node -> data).digit = 1;
+                }
+                else
+                    error_status = fold_node(current_node, other_node, const_node, changes);
+            }
+
+            else if ((current_node -> data).op == DIV && CHECK_EQUAL((const_node -> data).digit, 1))
+            {
+                if (const_node == right_node)
+                    error_status = fold_node(current_node, const_node, other_node, changes);
+            }
+            else if ((current_node -> data).op == DIV && CHECK_EQUAL((const_node -> data).digit, 0))
+            {
+                if (const_node == left_node)
+                    error_status = fold_node(current_node, other_node, const_node, changes);
+            }
+            else if ((current_node -> data).op == SUB && CHECK_EQUAL((const_node -> data).digit, 0))
+            {
+                if (const_node == right_node)
+                    error_status = fold_node(current_node, const_node, other_node, changes);
+            }
+        }
+        else if (left_node != NULL && right_node == NULL && left_node -> type == NODE_CONST)
+        {
+            if ((current_node -> data).op == EXP && CHECK_EQUAL((left_node -> data).digit, 0))
+            {
+                error_status = fold_node(current_node, right_node, left_node, changes);
+                    (current_node -> data).digit = 1;
+            }
+        }
+    }
+
+    return error_status;
+
+}
+
+diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_node_t* tight_up, size_t* changes)
+{
+    diff_error_t error_status = OK;
+
+    if (current_node == NULL || removable == NULL || tight_up == NULL)
+        return NULL_NODE_GIVEN;
+
+    (*changes)++;
+
+    if (removable != NULL)
+    {
+        error_status = tree_delete_all_nodes(removable);
+        if (error_status)
+            return error_status;
+    }
+
+    current_node -> type = tight_up -> type;
+    current_node -> data = tight_up -> data;
+
+
+    current_node -> left_node = tight_up -> left_node;
+    current_node -> right_node = tight_up -> right_node;
+
+    free(tight_up);
+
+    return error_status;
 }

@@ -34,5 +34,8 @@ inline const op_def op_array[] =
     {"sinh", SINH},
     {"cosh", COSH},
     {"tanh", TANH},
-    {"ctanh", CTANH}
+    {"ctanh", CTANH},
+    {"log", LOG},
+    {"ln", LN},
+    {"exp", EXP}
 };

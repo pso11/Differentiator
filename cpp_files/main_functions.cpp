@@ -39,50 +39,37 @@ diff_error_t tree_destroy(tree_t* tree)
         return NULL_POINT_ON_TREE_STRUCT;
     }
 
-    error_status = tree_delete_all_nodes(tree, tree -> tree_root);
+    error_status = tree_delete_all_nodes(tree -> tree_root);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
 
+    tree -> tree_root = NULL;
+
     free(tree -> var_array);
 
     return error_status;
 }
 
-diff_error_t tree_delete_all_nodes(tree_t* tree, tree_node_t* current_node)
+diff_error_t tree_delete_all_nodes(tree_node_t* current_node)
 {
     diff_error_t error_status = OK;
 
-    if (tree == NULL)
-    {
-        FILL_DBG(NULL_POINT_ON_TREE_STRUCT);
-        return NULL_POINT_ON_TREE_STRUCT;
-    }
-
     if (current_node -> left_node != NULL)
     {
-        error_status = tree_delete_all_nodes(tree, current_node -> left_node);
+        error_status = tree_delete_all_nodes(current_node -> left_node);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
     }
 
     if (current_node -> right_node != NULL)
     {
-        error_status = tree_delete_all_nodes(tree, current_node -> right_node);
+        error_status = tree_delete_all_nodes(current_node -> right_node);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
     }
-
-    if (current_node == tree -> tree_root)
-        tree -> tree_root = NULL;
 
     free(current_node);
     current_node = NULL;

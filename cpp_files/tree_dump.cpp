@@ -66,7 +66,7 @@ diff_error_t tree_dump(tree_t* tree)
     return OK;
 }
 
-char* define_log_file(size_t run_number)
+char* define_log_file(size_t log_number)
 {
     char* project_dir_path = (char*)calloc(MAX_PATH_LEN, sizeof(char));
     _getcwd(project_dir_path, MAX_PATH_LEN);
@@ -78,7 +78,7 @@ char* define_log_file(size_t run_number)
     _chdir(log_dir_path);
 
     char log_name[MAX_PATH_LEN] = {};
-    snprintf(log_name, sizeof(log_name), "log_%lld", run_number);
+    snprintf(log_name, sizeof(log_name), "log_%lld", log_number);
 
     _mkdir(log_name);
     _chdir(log_name);
@@ -241,8 +241,8 @@ void fprintf_node(FILE* file, tree_node_t* current_node, const char* label_color
         {
             if (op_array[i].code == (current_node -> data).op)
             {
-                fprintf(file,  "   \"%p\" [style = filled, fontcolor = \"%s\", fillcolor = \"#b8a6e8\", color = \"%s\", shape = doublecircle, label = \" "
-                                    "%s \"];\n", current_node, label_color, stroke_color, op_array[i].data);
+                fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b8a6e8\", color = \"%s\", shape = doublecircle, label = \" "
+                                    "%s \"];\n", current_node, penwidth, label_color, stroke_color, op_array[i].data);
                 break;
             }
         }
@@ -253,16 +253,15 @@ void fprintf_node(FILE* file, tree_node_t* current_node, const char* label_color
         {
             if (var_array[i].code == (current_node -> data).var)
             {
-                fprintf(file,  "   \"%p\" [style = filled, fontcolor = \"%s\", fillcolor = \"#b1efd1\", color = \"%s\", shape = doublecircle, label = \" "
-                                    "%s \"];\n",
-                                    current_node , label_color, stroke_color, var_array[i].data);
+                fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b1efd1\", color = \"%s\", shape = doublecircle, label = \" "
+                                    "%s \"];\n", current_node, penwidth, label_color, stroke_color, var_array[i].data);
                 break;
             }
         }
     }
     else
-        fprintf(file,  "   \"%p\" [style = filled, fontcolor = \"%s\", fillcolor = \"#f4f6bf\", color = \"%s\", shape = doublecircle, label = \" "
-                                    "% " TREE_SPECIFICATOR "\"];\n", current_node, label_color, stroke_color, (current_node -> data).digit);
+        fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#f4f6bf\", color = \"%s\", shape = doublecircle, label = \" "
+                                    "% " TREE_SPECIFICATOR "\"];\n", current_node, penwidth, label_color, stroke_color, (current_node -> data).digit);
 
 }
 
@@ -294,7 +293,7 @@ void fprintf_invis_edges(FILE* file, const tree_t* tree, tree_node_t* current_no
 void fprintf_nodes(FILE* file, size_t* visited_nodes, tree_node_t* current_node, const tree_t* tree)
 {
     (*visited_nodes)++;
-    fprintf_node(file, current_node, "#000000", "#000000", 1.5);
+    fprintf_node(file, current_node, "#000000", "#000000", 16.0);
 
     if (current_node -> right_node)
     {

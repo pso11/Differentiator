@@ -192,3 +192,18 @@ tree_elem_t tree_ctanh(tree_elem_t operand_1, tree_elem_t operand_2)
 {
     return 1 / tanh(operand_1);
 }
+
+tree_elem_t tree_log(tree_elem_t operand_1, tree_elem_t operand_2)
+{
+    return log(operand_2) / log(operand_1);
+}
+
+tree_elem_t tree_ln(tree_elem_t operand_1, tree_elem_t operand_2)
+{
+    return log(operand_1);
+}
+
+tree_elem_t tree_exp(tree_elem_t operand_1, tree_elem_t operand_2)
+{
+    return tree_pow(M_E, operand_1);
+}

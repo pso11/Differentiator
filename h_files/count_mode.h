@@ -20,4 +20,6 @@ tree_elem_t tree_sinh(tree_elem_t operand_1, tree_elem_t operand_2);
 tree_elem_t tree_cosh(tree_elem_t operand_1, tree_elem_t operand_2);
 tree_elem_t tree_tanh(tree_elem_t operand_1, tree_elem_t operand_2);
 tree_elem_t tree_ctanh(tree_elem_t operand_1, tree_elem_t operand_2);
-
+tree_elem_t tree_log(tree_elem_t operand_1, tree_elem_t operand_2);
+tree_elem_t tree_ln(tree_elem_t operand_1, tree_elem_t operand_2);
+tree_elem_t tree_exp(tree_elem_t operand_1, tree_elem_t operand_2);

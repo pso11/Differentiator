@@ -1,15 +1,18 @@
 #ifdef TREE_USE_INT
     typedef int tree_elem_t;
     #define TREE_SPECIFICATOR "d"
-    const tree_elem_t POISON = NAN;
-    #define CHECK_POISON(argument) isnan(argument)
+    const tree_elem_t POISON = 10928;
+    #define CHECK_POISON(argument) argument == POISON
+    #define CHECK_EQUAL(var_1, var_2) var_1 == var_2
 
 #elif defined(TREE_USE_DOUBLE)
     typedef double tree_elem_t;
     #define TREE_SPECIFICATOR "lg"
-    const tree_elem_t POISON = 10928;
+    #include <math.h>
+    const tree_elem_t POISON = NAN;
     int compare_doubles(double var1, double var2);
-    #define CHECK_POISON(argument) compare_doubles(argument, POISON)
+    #define CHECK_POISON(argument) isnan(argument)
+    #define CHECK_EQUAL(var_1, var_2)compare_doubles(var_1, var_2)
 #else
     #error "Error: Neither TREE_USE_INT nor TREE_USE_DOUBLE is defined!"
 #endif
@@ -78,7 +81,7 @@ struct tree_t
                 tree.call_line = __LINE__;      \
                 tree_dump(&tree);               \
                 tree_destroy(&tree);            \
-                return 0;                       \
+                return -1;                       \
             }
     #define DUMP_INIT(tree)                     \
             tree.val_name = #tree;              \
@@ -95,5 +98,5 @@ struct tree_t
 
 diff_error_t tree_init(tree_t* tree);
 diff_error_t tree_destroy(tree_t* tree);
-diff_error_t tree_delete_all_nodes(tree_t* tree, tree_node_t* current_node);
+diff_error_t tree_delete_all_nodes(tree_node_t* current_node);
 size_t define_run_number(const char* file_name);
