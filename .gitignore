@@ -3,3 +3,6 @@
 *.html
 *.log
 *.txt
+*.aux
+*.tex
+*.pdf

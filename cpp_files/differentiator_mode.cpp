@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +8,7 @@
 #include "tree_dump.h"
 #include "count_mode.h"
 #include "calc_functions_array.h"
+#include "LaTex_tree.h"
 
 diff_error_t differential_mode(tree_t* tree)
 {
@@ -24,14 +24,14 @@ diff_error_t differential_mode(tree_t* tree)
 
     diff_tree.tree_root = diff_node(tree -> tree_root);
 
-    error_status = tree_traversal(tree);
+    error_status = tree_traversal(&diff_tree);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
 
-    tree_dump(tree);
+    fprintf_tex(&diff_tree, "Обычное дерево\n");
 
     error_status = tree_destroy(&diff_tree);
     if (error_status)

@@ -188,7 +188,9 @@ diff_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer)
     if (node_pointer == NULL || data_buffer == NULL)
         return NULL_NODE_GIVEN;
 
-    if (isalpha(data_buffer[0]) && data_buffer[1] == '\0')
+    if (sscanf(data_buffer, "%" TREE_SPECIFICATOR, &((node_pointer -> data).digit)))
+        node_pointer -> type = NODE_CONST;
+    else if (isalpha(data_buffer[0]) && data_buffer[1] == '\0')
     {
         node_pointer -> type = NODE_VAR;
 
@@ -200,12 +202,6 @@ diff_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer)
                 break;
             }
         }
-    }
-    else if (isdigit(data_buffer[0]))
-    {
-        node_pointer -> type = NODE_CONST;
-
-        sscanf(data_buffer, "%" TREE_SPECIFICATOR, &((node_pointer -> data).digit));
     }
     else
     {

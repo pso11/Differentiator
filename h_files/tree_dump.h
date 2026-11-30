@@ -16,4 +16,6 @@ void fprintf_edge(FILE* file, tree_node_t* current_node, tree_node_t* linked_nod
 void fprintf_node(FILE* file, tree_node_t* current_node, const char* label_color,
                   const char* stroke_color, double penwidth);
 void fprintf_invis_edges(FILE* file, const tree_t* tree, tree_node_t* current_node, size_t* depth);
-char* define_log_file(size_t run_number);
+char* define_file(size_t log_number, const char* main_folder_name, const char* folder_name);
+
+constexpr int MAX_PATH_LEN = 100;

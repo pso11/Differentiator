@@ -9,7 +9,6 @@
 #include "global_array.h"
 
 extern size_t run_number;
-const size_t MAX_PATH_LEN = 100;
 
 #ifdef TREE_DEBUG
 diff_error_t tree_veryficator(tree_t* tree)
@@ -46,7 +45,7 @@ diff_error_t tree_dump(tree_t* tree)
 {
     printf("Hiiii, LOOK IN MAIN.LOG\n");
 
-    char* project_dir_path = define_log_file(run_number);
+    char* project_dir_path = define_file(run_number, "LOG", "log");
 
     FILE* file = fopen("main.log", "a+");
     fwrite_txt_dump(tree, file);
@@ -66,19 +65,19 @@ diff_error_t tree_dump(tree_t* tree)
     return OK;
 }
 
-char* define_log_file(size_t log_number)
+char* define_file(size_t log_number, const char* main_folder_name, const char* folder_name)
 {
     char* project_dir_path = (char*)calloc(MAX_PATH_LEN, sizeof(char));
     _getcwd(project_dir_path, MAX_PATH_LEN);
 
     char log_dir_path[MAX_PATH_LEN] = {};
-    sprintf(log_dir_path, "%s\\LOG", project_dir_path);
+    sprintf(log_dir_path, "%s\\%s", project_dir_path, main_folder_name);
 
     _mkdir(log_dir_path);
     _chdir(log_dir_path);
 
     char log_name[MAX_PATH_LEN] = {};
-    snprintf(log_name, sizeof(log_name), "log_%lld", log_number);
+    snprintf(log_name, sizeof(log_name), "%s_%lld", folder_name, log_number);
 
     _mkdir(log_name);
     _chdir(log_name);

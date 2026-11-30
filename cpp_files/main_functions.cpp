@@ -99,6 +99,18 @@ size_t define_run_number(const char* file_name)
     return run_number;
 }
 
+size_t ask_user_mode(void)
+{
+    printf("Выберите что вы хотите сделать с выражением                 \n"
+           "(1). Посчитать                      (2). Продифференцировать\n"
+           "(3). Разложить по формуле Тейлора   (4). Выйти              \n");
+
+    size_t chosen_mode = 0;
+    scanf("%lld", &chosen_mode);
+
+    return chosen_mode;
+}
+
 #ifdef TREE_USE_DOUBLE
 int compare_doubles(double var1, double var2)
 {
