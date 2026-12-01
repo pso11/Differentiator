@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <direct.h>
+#include <io.h>
 
 #include "main.h"
 #include "differentiator.h"
@@ -9,6 +11,8 @@
 #include "count_mode.h"
 #include "calc_functions_array.h"
 #include "LaTex_tree.h"
+
+extern size_t run_number;
 
 diff_error_t differential_mode(tree_t* tree)
 {
@@ -22,7 +26,19 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
-    diff_tree.tree_root = diff_node(tree -> tree_root);
+    fprintf_tex(&diff_tree, 2);
+
+    char* project_dir_path = define_file(run_number, "LaTex", "tex");
+    FILE* file = fopen("LaTex.tex", "a+");
+    if (file == NULL)
+        return CANNOT_OPEN_FILE;
+
+    diff_tree.tree_root = diff_node(file, tree -> tree_root);
+
+    fclose(file);
+
+    _chdir(project_dir_path);
+    free(project_dir_path);
 
     error_status = tree_traversal(&diff_tree);
     if (error_status)
@@ -31,7 +47,7 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
-    fprintf_tex(&diff_tree, "Обычное дерево\n");
+    fprintf_tex(&diff_tree, 2);
 
     error_status = tree_destroy(&diff_tree);
     if (error_status)
@@ -40,37 +56,36 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
-
     return error_status;
 }
 
-tree_node_t* diff_node(tree_node_t* current_node)
+tree_node_t* diff_node(FILE* file, tree_node_t* current_node)
 {
     if (current_node == NULL)
         return NULL;
 
     switch (current_node -> type)
     {
-        case NODE_CONST: return _CONST(0);
-        case NODE_VAR:   return _CONST(1);
+        case NODE_CONST: _TEX(file, _CONST(0));
+        case NODE_VAR:   _TEX(file, _CONST(1));
         case NODE_OP:    switch((current_node -> data).op)
                     {
-                        case ADD:   return _ADD(_DL, _DR);
-                        case SUB:   return _SUB(_DL, _DR);
-                        case MUL:   return _ADD(_MUL(_DL, _CR), _MUL(_DR, _CL));
-                        case DIV:   return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_DR, _CL)), _MUL(_CR, _CR));
-                        case LN:    return _DIV(_DL, _CL);
-                        case EXP:   return _MUL(_DL, _EXP(_CL));
-                        case LOG:   return _DIV(_SUB(_MUL(_DIV(_DR, _CR), _LN(_CL)), _MUL(_DIV(_DL, _CL), _LN(_CR))), _MUL(_LN(_CL), _LN(_CL)));
-                        case POW:   return _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR)));
-                        case COS:   return _MUL(_MUL(_CONST(-1), _SIN(_CL)), _DL);
-                        case SIN:   return _MUL(_COS(_CL), _DL);
-                        case TAN:   return _MUL(_DIV(_CONST(1), _POW(_COS(_CL), _CONST(2))), _DL);
-                        case CTAN:  return _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SIN(_CL), _CONST(2))), _DL));
-                        case COSH:  return _MUL(_SINH(_CL), _DL);
-                        case SINH:  return _MUL(_COSH(_CL), _DL);
-                        case TANH:  return _MUL(_DIV(_CONST(1), _POW(_COSH(_CL), _CONST(2))), _DL);
-                        case CTANH: return _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SINH(_CL), _CONST(2))), _DL));
+                        case ADD:   _TEX(file, _ADD(_DL, _DR));
+                        case SUB:   _TEX(file, _SUB(_DL, _DR));
+                        case MUL:   _TEX(file, _ADD(_MUL(_DL, _CR), _MUL(_DR, _CL)));
+                        case DIV:   _TEX(file, _DIV(_SUB(_MUL(_DL, _CR), _MUL(_DR, _CL)), _MUL(_CR, _CR)));
+                        case LN:    _TEX(file, _DIV(_DL, _CL));
+                        case EXP:   _TEX(file, _MUL(_DL, _EXP(_CL)));
+                        case LOG:   _TEX(file, _DIV(_SUB(_MUL(_DIV(_DR, _CR), _LN(_CL)), _MUL(_DIV(_DL, _CL), _LN(_CR))), _MUL(_LN(_CL), _LN(_CL))));
+                        case POW:   _TEX(file, _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR))));
+                        case COS:   _TEX(file, _MUL(_MUL(_CONST(-1), _SIN(_CL)), _DL));
+                        case SIN:   _TEX(file, _MUL(_COS(_CL), _DL));
+                        case TAN:   _TEX(file, _MUL(_DIV(_CONST(1), _POW(_COS(_CL), _CONST(2))), _DL));
+                        case CTAN:  _TEX(file, _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SIN(_CL), _CONST(2))), _DL)));
+                        case COSH:  _TEX(file, _MUL(_SINH(_CL), _DL));
+                        case SINH:  _TEX(file, _MUL(_COSH(_CL), _DL));
+                        case TANH:  _TEX(file, _MUL(_DIV(_CONST(1), _POW(_COSH(_CL), _CONST(2))), _DL));
+                        case CTANH: _TEX(file, _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SINH(_CL), _CONST(2))), _DL)));
                         default:    return NULL;
                     }
         default: return NULL;
@@ -124,7 +139,7 @@ diff_error_t tree_traversal(tree_t* tree)
         if (error_status)
             return error_status;
 
-        error_status = remove_unnecessary(tree, tree -> tree_root, &changes);
+        error_status = remove_unnecessary(tree -> tree_root, &changes);
         if (error_status)
             return error_status;
     }
@@ -169,25 +184,23 @@ diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* chan
     return error_status;
 }
 
-diff_error_t remove_unnecessary(tree_t* tree, tree_node_t* current_node, size_t* changes)
+diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes)
 {
     diff_error_t error_status = OK;
 
-    if (tree == NULL)
-        return NULL_POINT_ON_TREE_STRUCT;
     if (current_node == NULL)
         return NULL_NODE_GIVEN;
 
     if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
     {
-        error_status = remove_unnecessary(tree, current_node -> right_node, changes);
+        error_status = remove_unnecessary(current_node -> right_node, changes);
         if (error_status)
             return error_status;
     }
 
     if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
     {
-        error_status = remove_unnecessary(tree, current_node -> left_node, changes);
+        error_status = remove_unnecessary(current_node -> left_node, changes);
         if (error_status)
             return error_status;
     }
@@ -286,3 +299,4 @@ diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_n
 
     return error_status;
 }
+

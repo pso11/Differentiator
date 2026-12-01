@@ -8,12 +8,11 @@
 #include "main.h"
 #include "count_mode.h"
 #include "calc_functions_array.h"
+#include "LaTex_tree.h"
 
 diff_error_t calc_expr(tree_t* tree)
 {
     diff_error_t error_status = OK;
-
-    tree_dump(tree);
 
     error_status = calc_current_node(tree -> tree_root, tree);
     if (error_status)
@@ -22,7 +21,7 @@ diff_error_t calc_expr(tree_t* tree)
         return error_status;
     }
 
-    printf("%.3" TREE_SPECIFICATOR "\n", ((tree -> tree_root) -> data).digit);
+    fprintf_tex(tree, 1);
 
     return error_status;
 }
@@ -73,8 +72,6 @@ diff_error_t calc_current_node(tree_node_t* current_node, tree_t* tree)
         FILL_DBG(error_status);
         return error_status;
     }
-
-    tree_dump(tree);
 
     return error_status;
 }

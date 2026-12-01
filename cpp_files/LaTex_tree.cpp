@@ -12,7 +12,7 @@
 
 extern size_t run_number;
 
-diff_error_t fprintf_tex(tree_t* tree, const char* mode_message)
+diff_error_t fprintf_tex(tree_t* tree, size_t mode)
 {
     diff_error_t error_status = OK;
 
@@ -25,23 +25,19 @@ diff_error_t fprintf_tex(tree_t* tree, const char* mode_message)
     if (no_or_empty_file_created("LaTex.tex"))
         fwrite_tex_intro(file);
 
-    if (mode_message != NULL)
-        fprintf(file, "%s", mode_message);
+    fprintf_mode_inf(file, tree, mode);
 
-    error_status = fprintf_tree(file, tree);
-    if (error_status)
+    if (mode == 4)
     {
-        FILL_DBG(error_status);
-        return error_status;
+        fwrite_tex_end(file);
+        fclose(file);
+
+        system("pdflatex -interaction=nonstopmode LaTex.tex");
     }
+    else
+        fclose(file);
 
-    fwrite_tex_end(file);
-
-    fclose(file);
-
-    system("pdflatex -interaction=nonstopmode LaTex.tex");
     _chdir(project_dir_path);
-
     free(project_dir_path);
 
     return error_status;
@@ -51,11 +47,15 @@ diff_error_t fwrite_tex_intro(FILE* file)
 {
     diff_error_t error_status = OK;
 
-    fprintf(file, "\\documentclass{article}\n"
-                   "\\usepackage[utf8]{inputenc}\n"
-                   "\\usepackage[russian]{babel}\n\n"
-                   "\\begin{document}");
-    fprintf(file, "И так, сегодня мы будем решать, считать и вообще насиловать введённое вами выражение: \n");
+
+    fprintf(file, "\\documentclass[a4paper, 16pt]{article}\n"
+                  "\\usepackage[utf8]{inputenc}\n"
+                  "\\usepackage[T2A]{fontenc}\n"
+                  "\\usepackage[russian]{babel}\n"
+                  "\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n"
+                  "\\begin{document}");
+    fprintf(file, "{\\centering ТЕХОСМОТР ФУНКЦИИ С ВЛАДИМИРОМ ШМИДТОМ\n\n"
+                  "МЕДИК-МЕХАНИК СТУДЕНТ КАЗАРМЫ НОМЕР 612 \n\nПШЕНИЧНАЯ СОФИЯ\\newpage}\n");
 
     return error_status;
 }
@@ -75,6 +75,8 @@ diff_error_t fprintf_tree(FILE* file, tree_t* tree)
     diff_error_t error_status = OK;
 
     error_status = fprintf_current_node(file, tree -> tree_root);
+    if (error_status)
+        return error_status;
 
     return error_status;
 }
@@ -171,4 +173,52 @@ diff_error_t fprintf_current_node(FILE* file, tree_node_t* current_node)
     }
 
     return OK;
+}
+
+diff_error_t fprintf_mode_inf(FILE* file, tree_t* tree, size_t mode)
+{
+    diff_error_t error_status = OK;
+
+    if (mode == 0)
+    {
+        fprintf(file, "\\newpage\n\n\\section{ОСНОВНОЕ ВЫРАЖЕНИЕ\n}");
+        error_status = fprintf_tree(file, tree);
+        if (error_status)
+            return error_status;
+    }
+    else if (mode == 1)
+    {
+        fprintf(file, "\\section{СЧИТАЛКА\n}"
+                      " И так, сейчас мы посчитаем значение выражение:\n\n");
+
+        for (size_t i = 0; i < 3; i++)
+        {
+            if (!CHECK_POISON((tree -> var_array)[i]))
+                fprintf(file, "\\[ %s = %" TREE_SPECIFICATOR "\\]\n\n", var_array[i].data, tree -> var_array[i]);
+        }
+
+        fprintf(file, "\\[ y(x) = ");
+        error_status = fprintf_tree(file, tree);
+        if (error_status)
+            return error_status;
+        fprintf(file, "\\]");
+    }
+    else if (mode == 2)
+    {
+        if (tree -> tree_root != NULL)
+        {
+            fprintf(file, "\\[ y(x)' = ");
+            error_status = fprintf_tree(file, tree);
+            if (error_status)
+                return error_status;
+            fprintf(file, "\\]");
+        }
+        else
+            fprintf(file, "\\section{ДИФФЕРЕНЦИРУЕМ\n}"
+                          " И так, сейчас мы будем считать нашу любимую экспоненточку\n\n");
+    }
+    else if (mode == 4)
+        return error_status;
+
+    return error_status;
 }

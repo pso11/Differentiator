@@ -1,13 +1,13 @@
 #include "error_codes.h"
 
-tree_node_t* diff_node(tree_node_t* current_node);
+tree_node_t* diff_node(FILE* file, tree_node_t* current_node);
 tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, tree_node_t* right_node);
 diff_error_t differential_mode(tree_t* tree);
 tree_node_t* copy_node(tree_node_t* current_node);
 diff_error_t tree_traversal(tree_t* tree);
 diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* changes);
 diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_node_t* tight_up, size_t* changes);
-diff_error_t remove_unnecessary(tree_t* tree, tree_node_t* current_node, size_t* changes);
+diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes);
 
 #define _ADD(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = ADD}, arg_1, arg_2)
 #define _MUL(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = MUL}, arg_1, arg_2)
@@ -20,8 +20,26 @@ diff_error_t remove_unnecessary(tree_t* tree, tree_node_t* current_node, size_t*
 #define _SINH(arg_1) new_node(NODE_OP, (node_data){.op = SINH}, arg_1, NULL)
 #define _COSH(arg_1) new_node(NODE_OP, (node_data){.op = COSH}, arg_1, NULL)
 #define _COS(arg_1) new_node(NODE_OP, (node_data){.op = COS}, arg_1, NULL)
-#define _DR diff_node(current_node -> right_node)
-#define _DL diff_node(current_node -> left_node)
+#define _DR diff_node(file, current_node -> right_node)
+#define _DL diff_node(file, current_node -> left_node)
 #define _CL copy_node(current_node -> left_node)
 #define _CR copy_node(current_node -> right_node)
 #define _CONST(arg_1) new_node(NODE_CONST, (node_data){.digit = arg_1}, NULL, NULL)
+
+#define _TEX(file, new_node)                                                       \
+        {                                                                          \
+            diff_error_t error_status = OK;                                        \
+            tree_node_t* result_node = new_node;                                   \
+            fprintf(file, "\\[(");                                                 \
+            error_status = fprintf_current_node(file, current_node);               \
+            if (error_status)                                                      \
+                return NULL;                                                       \
+            fprintf(file, ")' = \\[");                                             \
+                                                                                   \
+            fprintf(file, "\\[");                                                  \
+            error_status = fprintf_current_node(file, result_node);                \
+            if (error_status)                                                      \
+                return NULL;                                                       \
+            fprintf(file, "\\]");                                                  \
+            return result_node;                                                    \
+        }
