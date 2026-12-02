@@ -9,24 +9,27 @@
 #include "count_mode.h"
 #include "calc_functions_array.h"
 #include "LaTex_tree.h"
+#include "global_array.h"
 
 diff_error_t calc_expr(tree_t* tree)
 {
     diff_error_t error_status = OK;
 
-    error_status = calc_current_node(tree -> tree_root, tree);
+    fprintf_count_intro_tex(tree);
+
+    error_status = calc_current_node(tree -> tree_root);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
 
-    fprintf_tex(tree, 1);
+    fprintf_count_result_tex(tree);
 
     return error_status;
 }
 
-diff_error_t calc_current_node(tree_node_t* current_node, tree_t* tree)
+diff_error_t calc_current_node(tree_node_t* current_node)
 {
     diff_error_t error_status = OK;
 
@@ -35,73 +38,58 @@ diff_error_t calc_current_node(tree_node_t* current_node, tree_t* tree)
 
     if ((current_node -> left_node != NULL) && ((current_node -> left_node) -> type == NODE_OP))
     {
-        error_status = calc_current_node(current_node -> left_node, tree);
+        error_status = calc_current_node(current_node -> left_node);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
     }
 
     if ((current_node -> right_node != NULL) && ((current_node -> right_node) -> type == NODE_OP))
     {
-        error_status = calc_current_node(current_node -> right_node, tree);
+        error_status = calc_current_node(current_node -> right_node);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
     }
 
     tree_elem_t operand_1 = POISON;
     tree_elem_t operand_2 = POISON;
     tree_elem_t result = POISON;
 
-    error_status = get_operands(current_node, tree, &operand_1, &operand_2);
+    error_status = get_operands(current_node, &operand_1, &operand_2);
     if (error_status)
-    {
-        FILL_DBG(error_status);
         return error_status;
-    }
 
     result = function_array[(current_node -> data).op - 1](operand_1, operand_2);
 
-    error_status = change_cur_node(current_node, result, tree);
+    error_status = change_cur_node(current_node, result);
     if (error_status)
-    {
-        FILL_DBG(error_status);
         return error_status;
-    }
 
     return error_status;
 }
 
-diff_error_t get_operands(tree_node_t* current_node, tree_t* tree, tree_elem_t* operand_1, tree_elem_t* operand_2)
+diff_error_t get_operands(tree_node_t* current_node, tree_elem_t* operand_1, tree_elem_t* operand_2)
 {
     diff_error_t error_status = OK;
 
     if (current_node == NULL)
         return NULL_NODE_GIVEN;
 
-    if (tree == NULL)
-        return NULL_POINT_ON_TREE_STRUCT;
-
     if ((current_node -> left_node) -> type == NODE_VAR)
-        *operand_1 = (tree -> var_array)[((current_node -> left_node) -> data).var - 1];
+        *operand_1 = var_array[((current_node -> left_node) -> data).var - 1].value.digit;
     else
         *operand_1 = ((current_node -> left_node) -> data).digit;
 
     if (current_node -> right_node == NULL)
         *operand_2 = POISON;
     else if ((current_node -> right_node) -> type == NODE_VAR)
-        *operand_2 = (tree -> var_array)[((current_node -> right_node) -> data).var - 1];
+        *operand_2 = var_array[((current_node -> right_node) -> data).var - 1].value.digit;
     else
         *operand_2 = ((current_node -> right_node) -> data).digit;
 
     return error_status;
 }
 
-diff_error_t change_cur_node(tree_node_t* current_node, tree_elem_t result, tree_t* tree)
+diff_error_t change_cur_node(tree_node_t* current_node, tree_elem_t result)
 {
     diff_error_t error_status = OK;
 
@@ -109,14 +97,12 @@ diff_error_t change_cur_node(tree_node_t* current_node, tree_elem_t result, tree
     {
         free(current_node -> left_node);
         current_node -> left_node = NULL;
-        tree -> tree_node_num--;
     }
 
     if (current_node -> right_node)
     {
         free(current_node -> right_node);
         current_node -> right_node = NULL;
-        tree -> tree_node_num--;
     }
 
     current_node -> type = NODE_CONST;

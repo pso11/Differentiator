@@ -1,13 +1,17 @@
+#pragma once
+
 #include "error_codes.h"
 
 tree_node_t* diff_node(FILE* file, tree_node_t* current_node);
 tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, tree_node_t* right_node);
 diff_error_t differential_mode(tree_t* tree);
 tree_node_t* copy_node(tree_node_t* current_node);
-diff_error_t tree_traversal(tree_t* tree);
-diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* changes);
+diff_error_t tree_traversal(tree_node_t* current_node);
+diff_error_t const_folding(tree_node_t* current_node, size_t* changes);
 diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_node_t* tight_up, size_t* changes);
 diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes);
+diff_error_t fprintf_diff_end(tree_t* tree);
+diff_error_t fwrite_diff_steps(tree_t* diff_tree, tree_t* start_tree, size_t derivative_number);
 
 #define _ADD(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = ADD}, arg_1, arg_2)
 #define _MUL(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = MUL}, arg_1, arg_2)
@@ -34,9 +38,8 @@ diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes);
             error_status = fprintf_current_node(file, current_node);               \
             if (error_status)                                                      \
                 return NULL;                                                       \
-            fprintf(file, ")' = \\[");                                             \
-                                                                                   \
-            fprintf(file, "\\[");                                                  \
+            fprintf(file, ")' =");                                                 \
+            tree_traversal(result_node);                                           \
             error_status = fprintf_current_node(file, result_node);                \
             if (error_status)                                                      \
                 return NULL;                                                       \

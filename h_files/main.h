@@ -51,9 +51,7 @@ struct tree_t
         size_t dump_num;
     #endif
 
-    tree_elem_t* var_array;
     tree_node_t* tree_root;
-    int tree_node_num;
 };
 
 #ifdef TREE_DEBUG

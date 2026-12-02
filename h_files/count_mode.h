@@ -3,9 +3,9 @@
 #include "error_codes.h"
 
 diff_error_t calc_expr(tree_t* tree);
-diff_error_t calc_current_node(tree_node_t* current_node, tree_t* tree);
-diff_error_t get_operands(tree_node_t* current_node, tree_t* tree, tree_elem_t* operand_1, tree_elem_t* operand_2);
-diff_error_t change_cur_node(tree_node_t* current_node, tree_elem_t result, tree_t* tree);
+diff_error_t calc_current_node(tree_node_t* current_node);
+diff_error_t get_operands(tree_node_t* current_node, tree_elem_t* operand_1, tree_elem_t* operand_2);
+diff_error_t change_cur_node(tree_node_t* current_node, tree_elem_t result);
 
 tree_elem_t tree_add(tree_elem_t operand_1, tree_elem_t operand_2);
 tree_elem_t tree_subt(tree_elem_t operand_1, tree_elem_t operand_2);

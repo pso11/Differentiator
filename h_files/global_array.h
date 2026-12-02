@@ -4,6 +4,7 @@ struct var_def
 {
     const char* data;
     var_type_e code;
+    node_data value;
 };
 
 struct op_def
@@ -13,11 +14,11 @@ struct op_def
 };
 
 
-inline const var_def var_array[] =
+inline var_def var_array[] =
 {
-    {"x", X},
-    {"y", Y},
-    {"z", Z}
+    {"x", X, {.digit = POISON}},
+    {"y", Y, {.digit = POISON}},
+    {"z", Z, {.digit = POISON}}
 };
 
 inline const op_def op_array[] =
@@ -39,3 +40,5 @@ inline const op_def op_array[] =
     {"ln", LN},
     {"exp", EXP}
 };
+
+

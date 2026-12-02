@@ -18,6 +18,8 @@ diff_error_t differential_mode(tree_t* tree)
 {
     diff_error_t error_status = OK;
 
+    fprintf_diff_intro(tree);
+
     tree_t diff_tree = {};
     error_status = tree_init(&diff_tree);
     if (error_status)
@@ -26,28 +28,12 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
-    fprintf_tex(&diff_tree, 2);
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
-
-    diff_tree.tree_root = diff_node(file, tree -> tree_root);
-
-    fclose(file);
-
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
-    error_status = tree_traversal(&diff_tree);
+    error_status = fwrite_diff_steps(&diff_tree, tree, 1);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
-
-    fprintf_tex(&diff_tree, 2);
 
     error_status = tree_destroy(&diff_tree);
     if (error_status)
@@ -55,6 +41,32 @@ diff_error_t differential_mode(tree_t* tree)
         FILL_DBG(error_status);
         return error_status;
     }
+
+    return error_status;
+}
+
+diff_error_t fwrite_diff_steps(tree_t* diff_tree, tree_t* start_tree, size_t derivative_number)
+{
+    diff_error_t error_status = OK;
+
+    char* project_dir_path = define_file(run_number, "LaTex", "tex");
+    FILE* file = fopen("LaTex.tex", "a+");
+    if (file == NULL)
+        return CANNOT_OPEN_FILE;
+
+    fprintf(file, "\\centerline{\\textbf{ПОСЧИТАЕМ %lld-УЮ ПРОИЗВОДНУЮ}}", derivative_number);
+
+    diff_tree -> tree_root = diff_node(file, start_tree -> tree_root);
+
+    fclose(file);
+    _chdir(project_dir_path);
+    free(project_dir_path);
+
+    error_status = tree_traversal(diff_tree -> tree_root);
+    if (error_status)
+        return error_status;
+
+    fprintf_diff_end(diff_tree, derivative_number);
 
     return error_status;
 }
@@ -127,7 +139,7 @@ tree_node_t* copy_node(tree_node_t* current_node)
     return new_node;
 }
 
-diff_error_t tree_traversal(tree_t* tree)
+diff_error_t tree_traversal(tree_node_t* current_node)
 {
     diff_error_t error_status = OK;
 
@@ -135,11 +147,11 @@ diff_error_t tree_traversal(tree_t* tree)
     while (changes > 0)
     {
         changes = 0;
-        error_status = const_folding(tree, tree -> tree_root, &changes);
+        error_status = const_folding(current_node, &changes);
         if (error_status)
             return error_status;
 
-        error_status = remove_unnecessary(tree -> tree_root, &changes);
+        error_status = remove_unnecessary(current_node, &changes);
         if (error_status)
             return error_status;
     }
@@ -147,25 +159,23 @@ diff_error_t tree_traversal(tree_t* tree)
     return error_status;
 }
 
-diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* changes)
+diff_error_t const_folding(tree_node_t* current_node, size_t* changes)
 {
     diff_error_t error_status = OK;
 
-    if (tree == NULL)
-        return NULL_POINT_ON_TREE_STRUCT;
     if (current_node == NULL)
         return NULL_NODE_GIVEN;
 
     if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
     {
-        error_status = const_folding(tree, current_node -> right_node, changes);
+        error_status = const_folding(current_node -> right_node, changes);
         if (error_status)
             return error_status;
     }
 
     if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
     {
-        error_status = const_folding(tree, current_node -> left_node, changes);
+        error_status = const_folding(current_node -> left_node, changes);
         if (error_status)
             return error_status;
     }
@@ -174,10 +184,12 @@ diff_error_t const_folding(tree_t* tree, tree_node_t* current_node, size_t* chan
     {
         if ((current_node -> right_node) -> type == NODE_CONST && (current_node -> left_node) -> type == NODE_CONST)
         {
-            error_status = calc_current_node(current_node, tree);
+            error_status = calc_current_node(current_node);
             if (error_status)
                 return error_status;
-            (*changes)++;
+
+            if (changes != NULL)
+                (*changes)++;
         }
     }
 
@@ -279,7 +291,8 @@ diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_n
     if (current_node == NULL || removable == NULL || tight_up == NULL)
         return NULL_NODE_GIVEN;
 
-    (*changes)++;
+    if (changes != NULL)
+        (*changes)++;
 
     if (removable != NULL)
     {

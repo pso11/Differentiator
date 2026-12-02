@@ -8,6 +8,7 @@
 #include "differentiator.h"
 #include "LaTex_tree.h"
 #include "mode_array.h"
+#include "teylor_mode.h"
 
 size_t run_number = 0;
 
@@ -31,9 +32,6 @@ int main(const int argc, const char* argv[])
         error_status = get_tree(argv[1], &tree);
         ASSERT(tree, error_status);
 
-        error_status = fprintf_tex(&tree, 0);
-        ASSERT(tree, error_status);
-
         error_status = mode_array[chosen_mode - 1](&tree);
         ASSERT(tree, error_status);
 
@@ -42,7 +40,7 @@ int main(const int argc, const char* argv[])
 
     }
 
-    error_status = fprintf_tex(&tree, 4);
+    error_status = fprintf_tex_end(&tree);
     ASSERT(tree, error_status);
 
     return 0;

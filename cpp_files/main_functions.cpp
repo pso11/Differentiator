@@ -15,16 +15,6 @@ diff_error_t tree_init(tree_t* tree)
     }
 
     tree -> tree_root = NULL;
-    tree -> tree_node_num = 0;
-
-    tree -> var_array = (tree_elem_t*)calloc(3, sizeof(tree_elem_t));
-    if (tree -> var_array == NULL)
-    {
-        FILL_DBG(NULL_POINT_FROM_CALLOC);
-        return NULL_POINT_FROM_CALLOC;
-    }
-    for (size_t i = 0; i < 3; i++)
-        (tree -> var_array)[i] = POISON;
 
     return error_status;
 }
@@ -47,8 +37,6 @@ diff_error_t tree_destroy(tree_t* tree)
     }
 
     tree -> tree_root = NULL;
-
-    free(tree -> var_array);
 
     return error_status;
 }

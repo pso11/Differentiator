@@ -1,5 +1,11 @@
-diff_error_t (*mode_array[])(tree_t* tree) =
+#include "count_mode.h"
+#include "differentiator.h"
+#include "teylor_mode.h"
+
+inline diff_error_t (*mode_array[])(tree_t* tree) =
 {
     &calc_expr,
-    &differential_mode
+    &differential_mode,
+    &teylor_mode
 };
+

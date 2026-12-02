@@ -90,7 +90,6 @@ diff_error_t fill_tree_structure(tree_node_t* current_node, tree_t* tree, const 
             FILL_DBG(error_status);
             return error_status;
         }
-        tree -> tree_node_num++;
 
         error_status = fill_tree_structure(node_pointer, tree, tree_buffer, buffer_position);
         if (error_status)
@@ -141,16 +140,10 @@ diff_error_t create_one_node(tree_node_t** node_to_create, const char* data_buff
     if (error_status)
         return error_status;
 
-    if ((*node_to_create) -> type == NODE_VAR && CHECK_POISON((tree -> var_array)[((*node_to_create) -> data).var - 1]))
+    if ((*node_to_create) -> type == NODE_VAR && CHECK_POISON(var_array[((*node_to_create) -> data).var - 1].value.digit))
     {
-        size_t i = 0;
-        for (; i < sizeof(var_array) / sizeof(var_array[0]); i++)
-        {
-            if (((*node_to_create) -> data).var == var_array[i].code)
-                break;
-        }
-        printf("Enter the value of %s: ", var_array[i].data);
-        scanf("%" TREE_SPECIFICATOR, &(tree -> var_array)[((*node_to_create) -> data).var - 1]);
+        printf("Enter the value of %s: ", var_array[((*node_to_create) -> data).var - 1].data);
+        scanf("%" TREE_SPECIFICATOR, &(var_array[((*node_to_create) -> data).var - 1].value.digit));
     }
 
     return error_status;

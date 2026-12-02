@@ -18,18 +18,6 @@ diff_error_t tree_veryficator(tree_t* tree)
     if (tree == NULL)
         return NULL_POINT_ON_TREE_STRUCT;
 
-    if ((tree -> tree_node_num) < 0)
-    {
-        FILL_DBG(WRONG_SIZE);
-        return WRONG_SIZE;
-    }
-
-    if ((tree -> tree_root == NULL) && (tree -> tree_node_num != 0))
-    {
-        FILL_DBG(WRONG_SIZE);
-        return WRONG_SIZE;
-    }
-
     int visited_nodes = 0;
     error_status = node_veryficator(tree -> tree_root, &visited_nodes, tree);
     if (error_status)
@@ -161,10 +149,9 @@ void fprintf_error_inf(const tree_t* tree, FILE* file)
 void fprintf_tree_data(const tree_t* tree, FILE* file)
 {
     fprintf(file, "YOUR tree: tree_t %s = [%p] created by %s():\n"
-                  "root_pointer = %p\n"
-                  "number of nodes = %d",
+                  "root_pointer = %p\n",
                    tree -> val_name, tree, tree -> birth_function,
-                   tree -> tree_root, tree -> tree_node_num);
+                   tree -> tree_root);
 
     fflush(file);
 }
@@ -174,8 +161,6 @@ diff_error_t node_veryficator(tree_node_t* current_node, int* visited_nodes, tre
     diff_error_t error_status = OK;
 
     ++(*visited_nodes);
-    if ((*visited_nodes) > (tree -> tree_node_num))
-        return TREE_WITH_CYCLE;
 
     if (current_node -> right_node != NULL)
     {
@@ -241,7 +226,7 @@ void fprintf_node(FILE* file, tree_node_t* current_node, const char* label_color
             if (op_array[i].code == (current_node -> data).op)
             {
                 fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b8a6e8\", color = \"%s\", shape = doublecircle, label = \" "
-                                    "%s \"];\n", current_node, penwidth, label_color, stroke_color, op_array[i].data);
+                                    "%s\"];\n", current_node, penwidth, label_color, stroke_color, op_array[i].data);
                 break;
             }
         }
@@ -253,7 +238,7 @@ void fprintf_node(FILE* file, tree_node_t* current_node, const char* label_color
             if (var_array[i].code == (current_node -> data).var)
             {
                 fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b1efd1\", color = \"%s\", shape = doublecircle, label = \" "
-                                    "%s \"];\n", current_node, penwidth, label_color, stroke_color, var_array[i].data);
+                                    "%s\"];\n", current_node, penwidth, label_color, stroke_color, var_array[i].data);
                 break;
             }
         }
