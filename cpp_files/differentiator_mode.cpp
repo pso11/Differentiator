@@ -156,23 +156,23 @@ diff_error_t const_folding(tree_node_t* current_node, size_t* changes)
     if (current_node == NULL)
         return NULL_NODE_GIVEN;
 
-    if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
+    if (_R != NULL && _TYPE(_R) == NODE_OP)
     {
-        error_status = const_folding(current_node -> right_node, changes);
+        error_status = const_folding(_R, changes);
         if (error_status)
             return error_status;
     }
 
-    if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
+    if (_L != NULL && _TYPE(_L) == NODE_OP)
     {
-        error_status = const_folding(current_node -> left_node, changes);
+        error_status = const_folding(_L, changes);
         if (error_status)
             return error_status;
     }
 
-    if (current_node -> right_node != NULL && current_node -> left_node != NULL)
+    if (_R != NULL && _L != NULL)
     {
-        if ((current_node -> right_node) -> type == NODE_CONST && (current_node -> left_node) -> type == NODE_CONST)
+        if (_TYPE(_R) == NODE_CONST && _TYPE(_L) == NODE_CONST)
         {
             error_status = calc_current_node(current_node);
             if (error_status)
@@ -193,80 +193,50 @@ diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes)
     if (current_node == NULL)
         return NULL_NODE_GIVEN;
 
-    if (current_node -> right_node != NULL && (current_node -> right_node) -> type == NODE_OP)
+    if (_R != NULL && _TYPE(_R) == NODE_OP)
     {
-        error_status = remove_unnecessary(current_node -> right_node, changes);
+        error_status = remove_unnecessary(_R, changes);
         if (error_status)
             return error_status;
     }
 
-    if (current_node -> left_node != NULL && (current_node -> left_node) -> type == NODE_OP)
+    if (_L != NULL && _TYPE(_L) == NODE_OP)
     {
-        error_status = remove_unnecessary(current_node -> left_node, changes);
+        error_status = remove_unnecessary(_L, changes);
         if (error_status)
             return error_status;
     }
 
-    tree_node_t* left_node  = current_node -> left_node;
-    tree_node_t* right_node = current_node -> right_node;
-
-    if (current_node -> type == NODE_OP)
+    if (_TYPE(current_node) == NODE_OP)
     {
-        if (left_node != NULL && right_node != NULL && (left_node -> type == NODE_CONST || right_node -> type == NODE_CONST))
+        if (_L != NULL && _R != NULL && (_TYPE(_L) == NODE_CONST || _TYPE(_R) == NODE_CONST))
         {
-            tree_node_t* const_node = (left_node -> type == NODE_CONST) ? left_node  : right_node;
-            tree_node_t* other_node = (left_node -> type == NODE_CONST) ? right_node : left_node;
-
-            if ((current_node -> data).op == MUL && CHECK_EQUAL((const_node -> data).digit, 1))
-                error_status = fold_node(current_node, const_node, other_node, changes);
-            else if ((current_node -> data).op == MUL && CHECK_EQUAL((const_node -> data).digit, 0))
-                error_status = fold_node(current_node, other_node, const_node, changes);
-
-            else if ((current_node -> data).op == ADD && CHECK_EQUAL((const_node -> data).digit, 0))
-                error_status = fold_node(current_node, const_node, other_node, changes);
-
-            else if ((current_node -> data).op == POW && CHECK_EQUAL((const_node -> data).digit, 1))
+            if (_CHECK(MUL, 1, _C_N))      _REMOVE(_C_N, _O_N);
+            else if (_CHECK(MUL, 0, _C_N)) _REMOVE(_O_N, _C_N);
+            else if (_CHECK(ADD, 0, _C_N)) _REMOVE(_C_N, _O_N);
+            else if (_CHECK(POW, 1, _C_N))
             {
-                if (const_node == right_node)
-                    error_status = fold_node(current_node, const_node, other_node, changes);
-                else
-                    error_status = fold_node(current_node, other_node, const_node, changes);
+                if (_C_N == _R) _REMOVE(_C_N, _O_N);
+                else            _REMOVE(_O_N, _C_N);
             }
-
-            else if ((current_node -> data).op == POW && CHECK_EQUAL((const_node -> data).digit, 0))
+            else if (_CHECK(POW, 0, _C_N))
             {
-                if (const_node == right_node)
+                if (_C_N == _R)
                 {
-                    error_status = fold_node(current_node, other_node, const_node, changes);
-                    (current_node -> data).digit = 1;
+                    _REMOVE(_O_N, _C_N);
+                    _CHANGE_DATA(current_node, 1);
                 }
-                else
-                    error_status = fold_node(current_node, other_node, const_node, changes);
+                else  _REMOVE(_O_N, _C_N);
             }
 
-            else if ((current_node -> data).op == DIV && CHECK_EQUAL((const_node -> data).digit, 1))
-            {
-                if (const_node == right_node)
-                    error_status = fold_node(current_node, const_node, other_node, changes);
-            }
-            else if ((current_node -> data).op == DIV && CHECK_EQUAL((const_node -> data).digit, 0))
-            {
-                if (const_node == left_node)
-                    error_status = fold_node(current_node, other_node, const_node, changes);
-            }
-            else if ((current_node -> data).op == SUB && CHECK_EQUAL((const_node -> data).digit, 0))
-            {
-                if (const_node == right_node)
-                    error_status = fold_node(current_node, const_node, other_node, changes);
-            }
+            else if (_CHECK(DIV, 1, _C_N) && _C_N == _R) _REMOVE(_C_N, _O_N);
+            else if (_CHECK(DIV, 0, _C_N) && _C_N == _L) _REMOVE(_O_N, _C_N);
+            else if (_CHECK(SUB, 0, _C_N) && _C_N == _R) _REMOVE(_C_N, _O_N);
         }
-        else if (left_node != NULL && right_node == NULL && left_node -> type == NODE_CONST)
+        else if (_L != NULL && _R == NULL && _TYPE(_L) == NODE_CONST && _CHECK(EXP, 0, _L))
         {
-            if ((current_node -> data).op == EXP && CHECK_EQUAL((left_node -> data).digit, 0))
-            {
-                error_status = fold_node(current_node, right_node, left_node, changes);
-                    (current_node -> data).digit = 1;
-            }
+            _REMOVE(_R, _L);
+            _CHANGE_DATA(current_node, 1);
         }
     }
 

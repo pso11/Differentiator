@@ -31,6 +31,14 @@ diff_error_t fwrite_diff_steps(FILE* file, tree_t* diff_tree, tree_t* start_tree
 #define _C(arg_1) copy_node(arg_1)
 #define _CONST(arg_1) new_node(NODE_CONST, (node_data){.digit = arg_1}, NULL, NULL)
 #define _VAR(arg_1) new_node(NODE_VAR, (node_data){.var = arg_1}, NULL, NULL)
+#define _R current_node -> right_node
+#define _L current_node -> left_node
+#define _REMOVE(arg_1, arg_2) fold_node(current_node, arg_1, arg_2, changes)
+#define _CHECK(arg_1, arg_2, arg_3) (current_node -> data).op == arg_1 && CHECK_EQUAL((arg_3 -> data).digit, arg_2)
+#define _TYPE(arg_1) arg_1 -> type
+#define _C_N ((_TYPE(_L) == NODE_CONST) ? _L  : _R)
+#define _O_N ((_TYPE(_L) == NODE_CONST) ? _R : _L)
+#define _CHANGE_DATA(arg_1, arg_2) (arg_1 -> data).digit = arg_2
 
 #define _TEX(new_node)                                                             \
         {                                                                          \
