@@ -9,9 +9,6 @@
 #include "tree_dump.h"
 #include "get_tree.h"
 #include "global_array.h"
-#include "mode_array.h"
-
-extern size_t run_number;
 
 diff_error_t fwrite_tex_intro(FILE* file)
 {
@@ -19,10 +16,12 @@ diff_error_t fwrite_tex_intro(FILE* file)
 
 
     fprintf(file, "\\documentclass[a4paper, 16pt]{article}\n"
-    "\\usepackage[utf8]{inputenc}\n"
+                  "\\usepackage[utf8]{inputenc}\n"
                   "\\usepackage[T2A]{fontenc}\n"
                   "\\usepackage[russian]{babel}\n"
                   "\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n"
+                  "\\usepackage{pgfplots}"
+                  "\\pgfplotsset{compat=1.18}"
                   "\\usepackage{amsmath}\n"
                   "\\sloppy\n"
                   "\\binoppenalty=10\n"
@@ -37,6 +36,8 @@ diff_error_t fwrite_tex_intro(FILE* file)
                   "\\begin{document}");
     fprintf(file, "{\\centering ТЕХОСМОТР ФУНКЦИИ С ВЛАДИМИРОМ ШМИДТОМ\n\n"
                   "МЕДИК-МЕХАНИК СТУДЕНТ КАЗАРМЫ НОМЕР 612 \n\nПШЕНИЧНАЯ СОФИЯ\\newpage}\n");
+
+    fflush(file);
 
     return error_status;
 }
@@ -121,18 +122,9 @@ diff_error_t fprintf_current_node(FILE* file, tree_node_t* current_node)
     return OK;
 }
 
-diff_error_t fprintf_count_intro_tex(tree_t* tree)
+diff_error_t fprintf_count_intro_tex(FILE* file, tree_t* tree)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
-
-    if (no_or_empty_file_created("LaTex.tex"))
-        fwrite_tex_intro(file);
 
     fprintf(file, "\\section{СЧИТАЛКА}"
                   "Посчитаем наше выражение:");
@@ -149,44 +141,24 @@ diff_error_t fprintf_count_intro_tex(tree_t* tree)
         return error_status;
     fprintf(file, " = ");
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return error_status;
 }
 
-diff_error_t fprintf_count_result_tex(tree_t* tree)
+diff_error_t fprintf_count_result_tex(FILE* file, tree_t* tree)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     error_status = fprintf_tree(file, tree);
     if (error_status)
         return error_status;
     fprintf(file, "\\]");
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return error_status;
 }
 
-diff_error_t fprintf_tex_end(tree_t* tree)
+diff_error_t fprintf_tex_end(FILE* file)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     fprintf(file, "\\end{document}\n");
     fclose(file);
@@ -194,21 +166,14 @@ diff_error_t fprintf_tex_end(tree_t* tree)
     system("pdflatex -interaction=nonstopmode LaTex.tex");
     system("code LaTex.pdf");
 
-    _chdir(project_dir_path);
-    free(project_dir_path);
+    fclose(file);
 
     return error_status;
 }
 
-diff_error_t fprintf_diff_intro(tree_t* tree)
+diff_error_t fprintf_diff_intro(FILE* file, tree_t* tree)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     fprintf(file, "\\section{ДИФФЕРЕНЦИАТОР}"
                   "Продифференцируем наше выражение:");
@@ -219,22 +184,12 @@ diff_error_t fprintf_diff_intro(tree_t* tree)
         return error_status;
     fprintf(file, "\\]");
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return error_status;
 }
 
-diff_error_t fprintf_diff_end(tree_t* tree, size_t derivative_number)
+diff_error_t fprintf_diff_end(FILE* file, tree_t* tree, size_t derivative_number)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     fprintf(file, "\\textbf{\\centerline{ГОТОВАЯ %lld ПРОИЗВОДНАЯ}}\n\n\\[y(x)^{(%lld)} = ", derivative_number, derivative_number);
     error_status = fprintf_tree(file, tree);
@@ -242,23 +197,12 @@ diff_error_t fprintf_diff_end(tree_t* tree, size_t derivative_number)
         return error_status;
     fprintf(file, "\\]");
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return error_status;
-
 }
 
-diff_error_t fprintf_teylor_intro(tree_t* tree)
+diff_error_t fprintf_teylor_intro(FILE* file, tree_t* tree)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     fprintf(file, "\\section{РАЗЛОЖЕНИЕ ПО ТЕЙЛОРУ}");
 
@@ -268,38 +212,19 @@ diff_error_t fprintf_teylor_intro(tree_t* tree)
         return error_status;
     fprintf(file, "\\]");
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return error_status;
 }
 
-diff_error_t fwrite_teylor_expansion(tree_t** tree_array, int expansion_order)
+diff_error_t fwrite_teylor_expansion(FILE* file, tree_t* tree)
 {
     diff_error_t error_status = OK;
 
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
-
     fprintf(file, "\\textbf{\\centerline{РАЗЛОЖЕНИЕ}}\n\n\\[y(x) = ");
 
-    for (size_t i = 0; i < expansion_order; i++)
-    {
-        fprintf(file, "\\frac{");
-        error_status = fprintf_tree(file, tree_array[i]);
-        if (error_status)
-            return error_status;
-        fprintf(file, "}{%lld}x^{%lld} + ", factorial(i), i);
-    }
-    fprintf(file, "o(x^{%d})\\]", expansion_order - 1);
-
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
+    error_status = fprintf_tree(file, tree);
+    if (error_status)
+        return error_status;
+    fprintf(file, "\\]");
 
     return error_status;
 }

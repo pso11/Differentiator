@@ -44,8 +44,6 @@ diff_error_t get_tree(const char* file_name, tree_t* tree)
 
     free(tree_buffer);
 
-    TREE_VERYFICATION(tree);
-
     return error_status;
 }
 
@@ -142,7 +140,7 @@ diff_error_t create_one_node(tree_node_t** node_to_create, const char* data_buff
 
     if ((*node_to_create) -> type == NODE_VAR && CHECK_POISON(var_array[((*node_to_create) -> data).var - 1].value.digit))
     {
-        printf("Enter the value of %s: ", var_array[((*node_to_create) -> data).var - 1].data);
+        printf("Введите значение %s: ", var_array[((*node_to_create) -> data).var - 1].data);
         scanf("%" TREE_SPECIFICATOR, &(var_array[((*node_to_create) -> data).var - 1].value.digit));
     }
 

@@ -97,5 +97,6 @@ struct tree_t
 diff_error_t tree_init(tree_t* tree);
 diff_error_t tree_destroy(tree_t* tree);
 diff_error_t tree_delete_all_nodes(tree_node_t* current_node);
+FILE* go_to_tex_folder(const char* file_name);
+void define_folder(size_t log_number);
 size_t define_run_number(const char* file_name);
-size_t ask_user_mode(void);

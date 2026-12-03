@@ -1,8 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <direct.h>
-#include <io.h>
 
 #include "main.h"
 #include "tree_dump.h"
@@ -11,29 +9,10 @@
 extern size_t run_number;
 
 #ifdef TREE_DEBUG
-diff_error_t tree_veryficator(tree_t* tree)
-{
-    diff_error_t error_status = OK;
-
-    if (tree == NULL)
-        return NULL_POINT_ON_TREE_STRUCT;
-
-    int visited_nodes = 0;
-    error_status = node_veryficator(tree -> tree_root, &visited_nodes, tree);
-    if (error_status)
-    {
-        FILL_DBG(error_status);
-        return error_status;
-    }
-
-    return OK;
-}
 
 diff_error_t tree_dump(tree_t* tree)
 {
     printf("Hiiii, LOOK IN MAIN.LOG\n");
-
-    char* project_dir_path = define_file(run_number, "LOG", "log");
 
     FILE* file = fopen("main.log", "a+");
     fwrite_txt_dump(tree, file);
@@ -47,30 +26,7 @@ diff_error_t tree_dump(tree_t* tree)
     fwrite_html_dump(tree, file, dump_img_name);
     fclose(file);
 
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     return OK;
-}
-
-char* define_file(size_t log_number, const char* main_folder_name, const char* folder_name)
-{
-    char* project_dir_path = (char*)calloc(MAX_PATH_LEN, sizeof(char));
-    _getcwd(project_dir_path, MAX_PATH_LEN);
-
-    char log_dir_path[MAX_PATH_LEN] = {};
-    sprintf(log_dir_path, "%s\\%s", project_dir_path, main_folder_name);
-
-    _mkdir(log_dir_path);
-    _chdir(log_dir_path);
-
-    char log_name[MAX_PATH_LEN] = {};
-    snprintf(log_name, sizeof(log_name), "%s_%lld", folder_name, log_number);
-
-    _mkdir(log_name);
-    _chdir(log_name);
-
-    return project_dir_path;
 }
 
 void fwrite_stars(size_t number, FILE* file)
@@ -154,39 +110,6 @@ void fprintf_tree_data(const tree_t* tree, FILE* file)
                    tree -> tree_root);
 
     fflush(file);
-}
-
-diff_error_t node_veryficator(tree_node_t* current_node, int* visited_nodes, tree_t* tree)
-{
-    diff_error_t error_status = OK;
-
-    ++(*visited_nodes);
-
-    if (current_node -> right_node != NULL)
-    {
-        if ((current_node -> right_node) -> parent_node != current_node)
-            return WRONG_RIGHT_PARENTNESS;
-        else
-        {
-            error_status = node_veryficator(current_node -> right_node, visited_nodes, tree);
-            if (error_status)
-                return error_status;
-        }
-    }
-
-    if (current_node -> left_node != NULL)
-    {
-        if ((current_node -> left_node) -> parent_node != current_node)
-            return WRONG_LEFT_PARENTNESS;
-        else
-        {
-            error_status = node_veryficator(current_node -> left_node, visited_nodes, tree);
-            if (error_status)
-                return error_status;
-        }
-    }
-
-    return error_status;
 }
 
 diff_error_t fwrite_graph_dump(const tree_t* tree)

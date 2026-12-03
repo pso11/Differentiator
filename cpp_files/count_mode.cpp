@@ -10,21 +10,31 @@
 #include "calc_functions_array.h"
 #include "LaTex_tree.h"
 #include "global_array.h"
+#include "differentiator.h"
 
-diff_error_t calc_expr(tree_t* tree)
+diff_error_t calc_expr(tree_t* tree, FILE* file)
 {
     diff_error_t error_status = OK;
 
-    fprintf_count_intro_tex(tree);
+    fprintf_count_intro_tex(file, tree);
 
-    error_status = calc_current_node(tree -> tree_root);
+    tree_t calculated_tree = {};
+    error_status = tree_init(&calculated_tree);
+    if (error_status)
+    {
+        FILL_DBG(error_status);
+        return error_status;
+    }
+    calculated_tree.tree_root = copy_node(tree -> tree_root);
+
+    error_status = calc_current_node(calculated_tree.tree_root);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
 
-    fprintf_count_result_tex(tree);
+    fprintf_count_result_tex(file, &calculated_tree);
 
     return error_status;
 }

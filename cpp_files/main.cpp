@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <locale.h>
 #include <windows.h>
 
 #include "main.h"
@@ -16,31 +17,35 @@ int main(const int argc, const char* argv[])
 {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
+    setlocale(LC_NUMERIC, "C");
 
     diff_error_t error_status = OK;
     tree_t tree = {};
     DUMP_INIT(tree);
 
-    run_number = define_run_number("run_number.txt");
+    error_status = tree_init(&tree);
+    ASSERT(tree, error_status);
 
-    size_t chosen_mode = 0;
-    while ((chosen_mode = ask_user_mode()) != 4)
+    error_status = get_tree(argv[1], &tree);
+    ASSERT(tree, error_status);
+
+    FILE* file = go_to_tex_folder("run_number.txt");
+    if (file == NULL)
+    ASSERT(tree, NULL_FILE_POINT);
+
+    error_status = fwrite_tex_intro(file);
+    ASSERT(tree, error_status);
+
+    for (size_t i = 0; i < 3; i++)
     {
-        error_status = tree_init(&tree);
+        error_status = mode_array[i](&tree, file);
         ASSERT(tree, error_status);
-
-        error_status = get_tree(argv[1], &tree);
-        ASSERT(tree, error_status);
-
-        error_status = mode_array[chosen_mode - 1](&tree);
-        ASSERT(tree, error_status);
-
-        error_status = tree_destroy(&tree);
-        ASSERT(tree, error_status);
-
     }
 
-    error_status = fprintf_tex_end(&tree);
+    error_status = fprintf_tex_end(file);
+    ASSERT(tree, error_status);
+
+    error_status = tree_destroy(&tree);
     ASSERT(tree, error_status);
 
     return 0;

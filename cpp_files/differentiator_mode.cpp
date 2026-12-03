@@ -12,13 +12,9 @@
 #include "calc_functions_array.h"
 #include "LaTex_tree.h"
 
-extern size_t run_number;
-
-diff_error_t differential_mode(tree_t* tree)
+diff_error_t differential_mode(tree_t* tree, FILE* file)
 {
     diff_error_t error_status = OK;
-
-    fprintf_diff_intro(tree);
 
     tree_t diff_tree = {};
     error_status = tree_init(&diff_tree);
@@ -28,12 +24,16 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
-    error_status = fwrite_diff_steps(&diff_tree, tree, 1);
+    fprintf_diff_intro(file, tree);
+
+    error_status = fwrite_diff_steps(file, &diff_tree, tree, 1);
     if (error_status)
     {
         FILL_DBG(error_status);
         return error_status;
     }
+
+    fprintf_diff_end(file, &diff_tree, 1);
 
     error_status = tree_destroy(&diff_tree);
     if (error_status)
@@ -42,31 +42,21 @@ diff_error_t differential_mode(tree_t* tree)
         return error_status;
     }
 
+
     return error_status;
 }
 
-diff_error_t fwrite_diff_steps(tree_t* diff_tree, tree_t* start_tree, size_t derivative_number)
+diff_error_t fwrite_diff_steps(FILE* file, tree_t* diff_tree, tree_t* start_tree, size_t derivative_number)
 {
     diff_error_t error_status = OK;
-
-    char* project_dir_path = define_file(run_number, "LaTex", "tex");
-    FILE* file = fopen("LaTex.tex", "a+");
-    if (file == NULL)
-        return CANNOT_OPEN_FILE;
 
     fprintf(file, "\\centerline{\\textbf{ПОСЧИТАЕМ %lld-УЮ ПРОИЗВОДНУЮ}}", derivative_number);
 
     diff_tree -> tree_root = diff_node(file, start_tree -> tree_root);
 
-    fclose(file);
-    _chdir(project_dir_path);
-    free(project_dir_path);
-
     error_status = tree_traversal(diff_tree -> tree_root);
     if (error_status)
         return error_status;
-
-    fprintf_diff_end(diff_tree, derivative_number);
 
     return error_status;
 }

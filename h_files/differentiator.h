@@ -4,14 +4,14 @@
 
 tree_node_t* diff_node(FILE* file, tree_node_t* current_node);
 tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, tree_node_t* right_node);
-diff_error_t differential_mode(tree_t* tree);
+diff_error_t differential_mode(tree_t* tree, FILE* file);
 tree_node_t* copy_node(tree_node_t* current_node);
 diff_error_t tree_traversal(tree_node_t* current_node);
 diff_error_t const_folding(tree_node_t* current_node, size_t* changes);
 diff_error_t fold_node(tree_node_t* current_node, tree_node_t* removable, tree_node_t* tight_up, size_t* changes);
 diff_error_t remove_unnecessary(tree_node_t* current_node, size_t* changes);
 diff_error_t fprintf_diff_end(tree_t* tree);
-diff_error_t fwrite_diff_steps(tree_t* diff_tree, tree_t* start_tree, size_t derivative_number);
+diff_error_t fwrite_diff_steps(FILE* file, tree_t* diff_tree, tree_t* start_tree, size_t derivative_number);
 
 #define _ADD(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = ADD}, arg_1, arg_2)
 #define _MUL(arg_1, arg_2) new_node(NODE_OP, (node_data){.op = MUL}, arg_1, arg_2)
@@ -28,7 +28,9 @@ diff_error_t fwrite_diff_steps(tree_t* diff_tree, tree_t* start_tree, size_t der
 #define _DL diff_node(file, current_node -> left_node)
 #define _CL copy_node(current_node -> left_node)
 #define _CR copy_node(current_node -> right_node)
+#define _C(arg_1) copy_node(arg_1)
 #define _CONST(arg_1) new_node(NODE_CONST, (node_data){.digit = arg_1}, NULL, NULL)
+#define _VAR(arg_1) new_node(NODE_VAR, (node_data){.var = arg_1}, NULL, NULL)
 
 #define _TEX(file, new_node)                                                       \
         {                                                                          \

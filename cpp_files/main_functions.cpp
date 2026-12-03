@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <direct.h>
+#include <io.h>
 
 #include "main.h"
 
@@ -87,16 +89,31 @@ size_t define_run_number(const char* file_name)
     return run_number;
 }
 
-size_t ask_user_mode(void)
+void define_folder(size_t log_number)
 {
-    printf("Выберите что вы хотите сделать с выражением                 \n"
-           "(1). Посчитать                      (2). Продифференцировать\n"
-           "(3). Разложить по формуле Тейлора   (4). Выйти              \n");
+    char project_dir_path[MAX_PATH_LEN] = {};
+    _getcwd(project_dir_path, MAX_PATH_LEN);
 
-    size_t chosen_mode = 0;
-    scanf("%lld", &chosen_mode);
+    char log_dir_path[MAX_PATH_LEN] = {};
+    sprintf(log_dir_path, "%s\\RUN", project_dir_path);
 
-    return chosen_mode;
+    _mkdir(log_dir_path);
+    _chdir(log_dir_path);
+
+    char log_name[MAX_PATH_LEN] = {};
+    snprintf(log_name, sizeof(log_name), "run_%lld", log_number);
+
+    _mkdir(log_name);
+    _chdir(log_name);
+}
+
+FILE* go_to_tex_folder(const char* file_name)
+{
+    size_t run_number = define_run_number(file_name);
+
+    define_folder(run_number);
+
+    return fopen("LaTex.tex", "a+");
 }
 
 #ifdef TREE_USE_DOUBLE
