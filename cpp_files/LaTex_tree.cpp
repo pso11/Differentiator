@@ -237,3 +237,32 @@ size_t factorial(size_t number)
         return factorial(number - 1) * number;
 
 }
+
+diff_error_t fprintf_graphics_intro(FILE* file, tree_t* tree, tree_t* teylor_tree)
+{
+    diff_error_t error_status = OK;
+
+    fprintf(file, "\\newpage\\section{ГРАФИКА}}\n\n\\[y(x) = ");
+
+    error_status = fprintf_tree(file, tree);
+    if (error_status)
+        return error_status;
+    fprintf(file, "\\]");
+
+    fprintf(file, "\\[y(x) = ");
+    error_status = fprintf_tree(file, teylor_tree);
+    if (error_status)
+        return error_status;
+    fprintf(file, "\\]");
+
+    return error_status;
+}
+
+void input_tex_image(FILE* file, const char* file_name, node_data value)
+{
+    fprintf(file, "\\begin{center}"
+                  "\\centering"
+                  "\\includegraphics[width=0.85\\textwidth]{%s}"
+                  "\\caption{\n\nГрафик функции и многочлена Тейлора в точке \\[x = %" TREE_SPECIFICATOR "\\]}"
+                  "\\end{center}", file_name, value.digit);
+}

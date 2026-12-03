@@ -12,7 +12,7 @@
 #include "gnuplot.h"
 #include "global_array.h"
 
-const int expansion_order = 2;
+const int expansion_order = 5;
 
 diff_error_t teylor_mode(tree_t* tree, FILE* file)
 {
@@ -54,12 +54,7 @@ diff_error_t teylor_mode(tree_t* tree, FILE* file)
         return error_status;
     }
 
-    error_status = plot_polynomial(tree, &teylor_tree);
-    if (error_status)
-    {
-        FILL_DBG(error_status);
-        return error_status;
-    }
+    fprintf_graphics(file, tree, &teylor_tree, tree_array);
 
     error_status = destroy_tree_array(tree_array, &teylor_tree);
     if (error_status)
@@ -143,4 +138,17 @@ tree_node_t* connect_tree_array(tree_t** tree_array, size_t node_num)
         return current_node;
 
     return _ADD(current_node, connect_tree_array(tree_array, node_num + 1));
+}
+
+diff_error_t fprintf_graphics(FILE* file, tree_t* tree, tree_t* teylor_tree, tree_t** tree_array)
+{
+    diff_error_t error_status = OK;
+
+    fprintf_graphics_intro(file, tree, teylor_tree);
+
+    error_status = plot_polynomial(file, tree, teylor_tree, tree_array);
+    if (error_status)
+        return error_status;
+
+    return error_status;
 }

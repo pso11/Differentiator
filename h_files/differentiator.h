@@ -32,19 +32,22 @@ diff_error_t fwrite_diff_steps(FILE* file, tree_t* diff_tree, tree_t* start_tree
 #define _CONST(arg_1) new_node(NODE_CONST, (node_data){.digit = arg_1}, NULL, NULL)
 #define _VAR(arg_1) new_node(NODE_VAR, (node_data){.var = arg_1}, NULL, NULL)
 
-#define _TEX(file, new_node)                                                       \
+#define _TEX(new_node)                                                             \
         {                                                                          \
             diff_error_t error_status = OK;                                        \
             tree_node_t* result_node = new_node;                                   \
-            fprintf(file, "\\[(");                                                 \
-            error_status = fprintf_current_node(file, current_node);               \
-            if (error_status)                                                      \
-                return NULL;                                                       \
-            fprintf(file, ")' =");                                                 \
-            tree_traversal(result_node);                                           \
-            error_status = fprintf_current_node(file, result_node);                \
-            if (error_status)                                                      \
-                return NULL;                                                       \
-            fprintf(file, "\\]");                                                  \
+            if (file != NULL)                                                      \
+            {                                                                      \
+                fprintf(file, "\\[(");                                             \
+                error_status = fprintf_current_node(file, current_node);           \
+                if (error_status)                                                  \
+                    return NULL;                                                   \
+                fprintf(file, ")' =");                                             \
+                tree_traversal(result_node);                                       \
+                error_status = fprintf_current_node(file, result_node);            \
+                if (error_status)                                                  \
+                    return NULL;                                                   \
+                fprintf(file, "\\]");                                              \
+            }                                                                      \
             return result_node;                                                    \
         }

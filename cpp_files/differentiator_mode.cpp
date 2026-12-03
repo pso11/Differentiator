@@ -68,26 +68,26 @@ tree_node_t* diff_node(FILE* file, tree_node_t* current_node)
 
     switch (current_node -> type)
     {
-        case NODE_CONST: _TEX(file, _CONST(0));
-        case NODE_VAR:   _TEX(file, _CONST(1));
+        case NODE_CONST: _TEX(_CONST(0));
+        case NODE_VAR:   _TEX(_CONST(1));
         case NODE_OP:    switch((current_node -> data).op)
                     {
-                        case ADD:   _TEX(file, _ADD(_DL, _DR));
-                        case SUB:   _TEX(file, _SUB(_DL, _DR));
-                        case MUL:   _TEX(file, _ADD(_MUL(_DL, _CR), _MUL(_DR, _CL)));
-                        case DIV:   _TEX(file, _DIV(_SUB(_MUL(_DL, _CR), _MUL(_DR, _CL)), _MUL(_CR, _CR)));
-                        case LN:    _TEX(file, _DIV(_DL, _CL));
-                        case EXP:   _TEX(file, _MUL(_DL, _EXP(_CL)));
-                        case LOG:   _TEX(file, _DIV(_SUB(_MUL(_DIV(_DR, _CR), _LN(_CL)), _MUL(_DIV(_DL, _CL), _LN(_CR))), _MUL(_LN(_CL), _LN(_CL))));
-                        case POW:   _TEX(file, _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR))));
-                        case COS:   _TEX(file, _MUL(_MUL(_CONST(-1), _SIN(_CL)), _DL));
-                        case SIN:   _TEX(file, _MUL(_COS(_CL), _DL));
-                        case TAN:   _TEX(file, _MUL(_DIV(_CONST(1), _POW(_COS(_CL), _CONST(2))), _DL));
-                        case CTAN:  _TEX(file, _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SIN(_CL), _CONST(2))), _DL)));
-                        case COSH:  _TEX(file, _MUL(_SINH(_CL), _DL));
-                        case SINH:  _TEX(file, _MUL(_COSH(_CL), _DL));
-                        case TANH:  _TEX(file, _MUL(_DIV(_CONST(1), _POW(_COSH(_CL), _CONST(2))), _DL));
-                        case CTANH: _TEX(file, _MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SINH(_CL), _CONST(2))), _DL)));
+                        case ADD:   _TEX(_ADD(_DL, _DR));
+                        case SUB:   _TEX(_SUB(_DL, _DR));
+                        case MUL:   _TEX(_ADD(_MUL(_DL, _CR), _MUL(_DR, _CL)));
+                        case DIV:   _TEX(_DIV(_SUB(_MUL(_DL, _CR), _MUL(_DR, _CL)), _MUL(_CR, _CR)));
+                        case LN:    _TEX(_DIV(_DL, _CL));
+                        case EXP:   _TEX(_MUL(_DL, _EXP(_CL)));
+                        case LOG:   _TEX(_DIV(_SUB(_MUL(_DIV(_DR, _CR), _LN(_CL)), _MUL(_DIV(_DL, _CL), _LN(_CR))), _MUL(_LN(_CL), _LN(_CL))));
+                        case POW:   _TEX(_MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR))));
+                        case COS:   _TEX(_MUL(_MUL(_CONST(-1), _SIN(_CL)), _DL));
+                        case SIN:   _TEX(_MUL(_COS(_CL), _DL));
+                        case TAN:   _TEX(_MUL(_DIV(_CONST(1), _POW(_COS(_CL), _CONST(2))), _DL));
+                        case CTAN:  _TEX(_MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SIN(_CL), _CONST(2))), _DL)));
+                        case COSH:  _TEX(_MUL(_SINH(_CL), _DL));
+                        case SINH:  _TEX(_MUL(_COSH(_CL), _DL));
+                        case TANH:  _TEX(_MUL(_DIV(_CONST(1), _POW(_COSH(_CL), _CONST(2))), _DL));
+                        case CTANH: _TEX(_MUL(_CONST(-1), _MUL(_DIV(_CONST(1), _POW(_SINH(_CL), _CONST(2))), _DL)));
                         default:    return NULL;
                     }
         default: return NULL;

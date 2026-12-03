@@ -14,8 +14,9 @@
 #include "gnuplot.h"
 
 const double INCREMENT = 0.01;
+const double DELTA = 1.1;
 
-diff_error_t plot_polynomial(tree_t* real_expression, tree_t* teylor_expression)
+diff_error_t plot_polynomial(FILE* file, tree_t* real_expression, tree_t* teylor_expression, tree_t** tree_array)
 {
     diff_error_t error_status = OK;
 
@@ -35,79 +36,101 @@ diff_error_t plot_polynomial(tree_t* real_expression, tree_t* teylor_expression)
         }
     }
 
-    const double delta = 1.1;
-    double min = 0.0;
-    double max = 0.0;
-    if (!CHECK_EQUAL(var_value.digit, 0))
-    {
-        min = var_value.digit - fabs(var_value.digit) * delta;
-        max = var_value.digit + fabs(var_value.digit) * delta;
-    }
-    else
-    {
-        min = -1.0;
-        max = 1.0;
-    }
+    double min_x = 0.0;
+    double max_x = 0.0;
+    determine_x_limits(&min_x, &max_x, var_array[i].value);
 
-    fprintf(gnu, "set encoding utf8\n"
-                 "set grid\n"
-                 "set xrange [%lg : %lg]\n", min, max);
-
-    fprintf(gnu, "plot '-' with lines lw 2 lc rgb 'blue' title 'Основное выражение', '-' with lines lw 2 lc rgb 'red' title 'Разложенное выражение'\n");
-    for (var_array[i].value.digit = min; var_array[i].value.digit < max; var_array[i].value.digit += INCREMENT)
-    {
-        tree_t copied_tree = {};
-        error_status = tree_init(&copied_tree);
-        if (error_status)
-            return error_status;
-        copied_tree.tree_root = copy_node(real_expression -> tree_root);
-
-        error_status = calc_current_node(copied_tree.tree_root);
-        if (error_status)
-            return error_status;
-
-        fprintf(gnu, "%lg ", var_array[i].value.digit);
-        error_status = fprintf_tree(gnu, &copied_tree);
-        if (error_status)
-            return error_status;
-        fputc('\n', gnu);
-
-        error_status = tree_destroy(&copied_tree);
-        if (error_status)
-            return error_status;
-    }
-    fprintf(gnu, "e\n");
-
-    for (var_array[i].value.digit = min; var_array[i].value.digit < max; var_array[i].value.digit += INCREMENT)
-    {
-        tree_t copied_tree = {};
-        error_status = tree_init(&copied_tree);
-        if (error_status)
-            return error_status;
-        copied_tree.tree_root = copy_node(teylor_expression -> tree_root);
-
-        error_status = calc_current_node(copied_tree.tree_root);
-        if (error_status)
-            return error_status;
-
-        fprintf(gnu, "%lg ", var_array[i].value.digit);
-        error_status = fprintf_tree(gnu, &copied_tree);
-        if (error_status)
-            return error_status;
-        fputc('\n', gnu);
-
-        error_status = tree_destroy(&copied_tree);
-        if (error_status)
-            return error_status;
-    }
-    fprintf(gnu, "e\n");
-    fflush(gnu);
-
+    error_status = fprintf_plot_inf(gnu, min_x, max_x, &var_array[i].value, real_expression, teylor_expression, tree_array);
+    if (error_status)
+        return error_status;
     fclose(gnu);
+
+    var_array[i].value.digit = var_value.digit;
 
     system("gnuplot gnuplot.gn");
 
-    var_array[i].value.digit = var_value.digit;
+    input_tex_image(file, "plot.png", var_value);
+
+    return error_status;
+}
+
+void determine_x_limits(double* min, double* max, node_data point)
+{
+    if (!CHECK_EQUAL(point.digit, 0))
+    {
+        *min = point.digit - fabs(point.digit) * DELTA;
+        *max = point.digit + fabs(point.digit) * DELTA;
+    }
+    {
+        *min = point.digit - DELTA;
+        *max = point.digit + DELTA;
+    }
+}
+
+diff_error_t fprintf_plot_inf(FILE* file, double min, double max, node_data* point, tree_t* real_expression, tree_t* teylor_expression, tree_t** calc_tree_array)
+{
+    diff_error_t error_status = OK;
+
+    fprintf(file, "set encoding utf8\n"
+                  "set grid\n"
+                  "set xrange [%lg : %lg]\n", min, max);
+
+    fprintf(file, "set yrange [");
+    error_status = fprintf_tree(file, calc_tree_array[0]);
+    if (error_status)
+        return error_status;
+    fprintf(file, " - 10 :");
+    error_status = fprintf_tree(file, calc_tree_array[0]);
+    if (error_status)
+        return error_status;
+    fprintf(file, " + 10]\n");
+
+    tree_t tangent_tree = {};
+    error_status = create_tangent_tree(calc_tree_array, &tangent_tree);
+    if (error_status)
+        return error_status;
+
+    fprintf(file, "plot '-' with lines lw 2 lc rgb 'blue' title 'Основное выражение', "
+                  "'-' with lines dt 2 lw 2 lc rgb 'red' title 'Разложенипе по Тейлору',"
+                  "'-' with lines lw 2 lc rgb 'green' title 'Касательная'\n");
+    tree_t* tree_array[] = {real_expression, teylor_expression, &tangent_tree};
+
+    for (size_t tree = 0; tree < sizeof(tree_array) / sizeof(tree_array[0]); tree++)
+    {
+        for ((*point).digit = min; (*point).digit < max; (*point).digit += INCREMENT)
+        {
+            tree_t copied_tree = {};
+            error_status = tree_init(&copied_tree);
+            if (error_status)
+                return error_status;
+            copied_tree.tree_root = copy_node(tree_array[tree] -> tree_root);
+
+            error_status = calc_current_node(copied_tree.tree_root);
+            if (error_status)
+                return error_status;
+
+            fprintf(file, "%lg ", (*point).digit);
+            error_status = fprintf_tree(file, &copied_tree);
+            if (error_status)
+                return error_status;
+            fputc('\n', file);
+
+            error_status = tree_destroy(&copied_tree);
+            if (error_status)
+                return error_status;
+        }
+        fprintf(file, "e\n");
+    }
+    fflush(file);
+
+    return error_status;
+}
+
+diff_error_t create_tangent_tree(tree_t** tree_array, tree_t* tangent_tree)
+{
+    diff_error_t error_status = OK;
+
+    tangent_tree -> tree_root = _ADD(tree_array[0] -> tree_root, _MUL(tree_array[1] -> tree_root, _SUB(_VAR(X), _CONST(var_array[0].value.digit))));
 
     return error_status;
 }

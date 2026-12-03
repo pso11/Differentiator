@@ -9,3 +9,5 @@ diff_error_t fprintf_tex_end(FILE* file);
 diff_error_t fprintf_teylor_intro(FILE* file, tree_t* tree);
 diff_error_t fwrite_teylor_expansion(FILE* file, tree_t* tree);
 size_t factorial(size_t number);
+diff_error_t fprintf_graphics_intro(FILE* file, tree_t* tree, tree_t* teylor_tree);
+void input_tex_image(FILE* file, const char* file_name, node_data value);
