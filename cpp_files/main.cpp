@@ -16,8 +16,8 @@ size_t run_number = 0;
 
 int main(const int argc, const char* argv[])
 {
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    // SetConsoleCP(65001);
+    // SetConsoleOutputCP(65001);
     setlocale(LC_NUMERIC, "C");
 
     diff_error_t error_status = OK;

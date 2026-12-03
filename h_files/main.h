@@ -32,7 +32,6 @@ struct tree_node_t
     node_data data;
     tree_node_t* left_node;
     tree_node_t* right_node;
-    tree_node_t* parent_node;
     node_type_e type;
 };
 

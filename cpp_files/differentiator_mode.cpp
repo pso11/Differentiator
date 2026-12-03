@@ -79,7 +79,10 @@ tree_node_t* diff_node(FILE* file, tree_node_t* current_node)
                         case LN:    _TEX(_DIV(_DL, _CL));
                         case EXP:   _TEX(_MUL(_DL, _EXP(_CL)));
                         case LOG:   _TEX(_DIV(_SUB(_MUL(_DIV(_DR, _CR), _LN(_CL)), _MUL(_DIV(_DL, _CL), _LN(_CR))), _MUL(_LN(_CL), _LN(_CL))));
-                        case POW:   _TEX(_MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR))));
+                        case POW:   if (_TYPE(_R) == NODE_CONST) {
+                                        _TEX(_MUL(_MUL(_CR, _POW(_CL, _SUB(_CR, _CONST(1)))), _DL));}
+                                    else {
+                                        _TEX(_MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_DIV(_DL, _CL), _CR))));}
                         case COS:   _TEX(_MUL(_MUL(_CONST(-1), _SIN(_CL)), _DL));
                         case SIN:   _TEX(_MUL(_COS(_CL), _DL));
                         case TAN:   _TEX(_MUL(_DIV(_CONST(1), _POW(_COS(_CL), _CONST(2))), _DL));

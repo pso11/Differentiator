@@ -74,40 +74,34 @@ diff_error_t fill_tree_structure(tree_node_t* current_node, tree_t* tree, const 
     while (tree_buffer[*buffer_position] == ' ')
         (*buffer_position)++;
 
-    int temp_increment = 0;
     if (tree_buffer[*buffer_position] == '(')
     {
-        char data_buffer[MAX_DATA_LEN] = {};
-        sscanf(tree_buffer + *buffer_position + 1, "%s%n", data_buffer, &temp_increment);
-        (*buffer_position) += temp_increment + 2;
+        (*buffer_position)++;
+        tree_node_t* node_pointer = (tree_node_t*)calloc(1, sizeof(tree_node_t));
+        if (node_pointer == NULL)
+            return NULL_POINT_FROM_CALLOC;
 
-        tree_node_t* node_pointer = 0;
-        error_status = create_one_node(&node_pointer, data_buffer, tree, current_node);
+        error_status = link_nodes(tree, node_pointer, current_node);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
 
         error_status = fill_tree_structure(node_pointer, tree, tree_buffer, buffer_position);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
+
+        error_status = create_one_node(node_pointer, tree_buffer, buffer_position, tree, current_node);
+
 
         error_status = fill_tree_structure(node_pointer, tree, tree_buffer, buffer_position);
         if (error_status)
-        {
-            FILL_DBG(error_status);
             return error_status;
-        }
+
+        while (tree_buffer[*buffer_position] == ' ')
+            (*buffer_position)++;
 
         if (tree_buffer[*buffer_position] == ')')
             *buffer_position += 1;
     }
-    else if (tree_buffer[*buffer_position] == 'n')
-        *buffer_position += 3;
 
     return error_status;
 }
@@ -122,26 +116,18 @@ int no_or_empty_file_created(const char* file_name)
     else return 0;
 }
 
-diff_error_t create_one_node(tree_node_t** node_to_create, const char* data_buffer, tree_t* tree, tree_node_t* current_node)
+diff_error_t create_one_node(tree_node_t* node_to_create, const char* data_buffer, size_t* buffer_position, tree_t* tree, tree_node_t* current_node)
 {
     diff_error_t error_status = OK;
 
-    *node_to_create = (tree_node_t*)calloc(1, sizeof(tree_node_t));
-    if (*node_to_create == NULL)
-        return NULL_POINT_FROM_CALLOC;
-
-    error_status = link_nodes(tree, *node_to_create, current_node);
+    error_status = fill_node(node_to_create, data_buffer, buffer_position);
     if (error_status)
         return error_status;
 
-    error_status = fill_node(*node_to_create, data_buffer);
-    if (error_status)
-        return error_status;
-
-    if ((*node_to_create) -> type == NODE_VAR && CHECK_POISON(var_array[((*node_to_create) -> data).var - 1].value.digit))
+    if ((node_to_create) -> type == NODE_VAR && CHECK_POISON(var_array[((node_to_create) -> data).var - 1].value.digit))
     {
-        printf("Введите значение %s: ", var_array[((*node_to_create) -> data).var - 1].data);
-        scanf("%" TREE_SPECIFICATOR, &(var_array[((*node_to_create) -> data).var - 1].value.digit));
+        printf("Введите значение %s: ", var_array[((node_to_create) -> data).var - 1].data);
+        scanf("%" TREE_SPECIFICATOR, &(var_array[((node_to_create) -> data).var - 1].value.digit));
     }
 
     return error_status;
@@ -153,56 +139,48 @@ diff_error_t link_nodes(tree_t* tree, tree_node_t* node_pointer, tree_node_t* cu
         return NULL_POINT_ON_TREE_STRUCT;
 
     if (tree -> tree_root == NULL)
-    {
         tree -> tree_root = node_pointer;
-        (tree -> tree_root) -> parent_node = NULL;
-    }
     else
     {
         if (current_node -> left_node == NULL)
-        {
             current_node -> left_node = node_pointer;
-            (current_node -> left_node) -> parent_node = current_node;
-        }
         else
-        {
             current_node -> right_node = node_pointer;
-            (current_node -> right_node) -> parent_node = current_node;
-        }
     }
 
     return OK;
 }
 
-diff_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer)
+diff_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, size_t* buffer_position)
 {
     if (node_pointer == NULL || data_buffer == NULL)
         return NULL_NODE_GIVEN;
 
-    if (sscanf(data_buffer, "%" TREE_SPECIFICATOR, &((node_pointer -> data).digit)))
-        node_pointer -> type = NODE_CONST;
-    else if (isalpha(data_buffer[0]) && data_buffer[1] == '\0')
-    {
-        node_pointer -> type = NODE_VAR;
+    char temp_buffer[50] = {};
+    int temp_increment = 0;
+    sscanf(data_buffer + *buffer_position, " %[^ )(]%n", temp_buffer, &temp_increment);
+    *buffer_position += temp_increment;
 
+    if (sscanf(temp_buffer, "%" TREE_SPECIFICATOR, &((node_pointer -> data).digit)))
+        node_pointer -> type = NODE_CONST;
+    else
+    {
         for (size_t i = 0; i < sizeof(var_array) / sizeof(var_array[0]); i++)
         {
-            if (!strcmp(data_buffer, var_array[i].data))
+            if (!strcmp(temp_buffer, var_array[i].data))
             {
                 (node_pointer -> data).var = var_array[i].code;
+                node_pointer -> type = NODE_VAR;
                 break;
             }
         }
-    }
-    else
-    {
-        node_pointer -> type = NODE_OP;
 
         for (size_t i = 0; i < sizeof(op_array) / sizeof(op_array[0]); i++)
         {
-            if (!strcmp(data_buffer, op_array[i].data))
+            if (!strcmp(temp_buffer, op_array[i].data))
             {
                 (node_pointer -> data).op = op_array[i].code;
+                node_pointer -> type = NODE_OP;
                 break;
             }
         }
